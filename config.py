@@ -43,9 +43,11 @@ class Settings(BaseModel):
     llm_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
     llm_timeout: float = Field(default=30.0, gt=0)
     checkpoint_db: Path = Path("checkpoints.sqlite")
-    # Cada vuelta del ciclo ReAct consume 2 pasos (agente + herramientas). Con 10
-    # caben 4 llamadas encadenadas y la respuesta final; un bucle se corta ahí.
-    recursion_limit: int = Field(default=10, ge=3, le=50)
+    # Cada vuelta del ciclo ReAct consume 2 pasos (agente + herramientas). El peor
+    # caso que permite el prompt es buscar_clientes + 2 reintentos + buscar_pedidos
+    # + detalle_pedido = 5 vueltas + la respuesta = 11 pasos; 12 deja ese margen y
+    # corta cualquier bucle antes de gastar más.
+    recursion_limit: int = Field(default=12, ge=3, le=50)
     # Tope aproximado de tokens del historial que se envía al modelo en cada paso.
     max_tokens_historial: int = Field(default=3000, ge=500, le=100_000)
 

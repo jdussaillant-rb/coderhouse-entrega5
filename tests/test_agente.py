@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages.utils import count_tokens_approximately
 from langchain_core.runnables import RunnableConfig
 
-from agente import SISTEMA, abrir_agente, construir_grafo, preguntar, recortar_historial
+from agente import SISTEMA, abrir_agente, cerrar_llamadas_pendientes, construir_grafo, preguntar, recortar_historial
 from base_datos import BaseDePedidos
 from config import Settings
 from herramientas import crear_herramientas
@@ -133,7 +134,7 @@ async def test_recursion_limit_corta_un_bucle_y_deja_el_hilo_usable(settings: Se
         turno = await preguntar(grafo, "Pregunta que nunca termina", "t1", recursion_limit=5)
         assert turno.limite_alcanzado
         assert "límite de 5 pasos" in turno.respuesta
-        assert len(modelo.recibidos) <= 3  # 5 pasos = agente, herramientas, agente, herramientas, agente
+        assert len(modelo.recibidos) == 3  # 5 pasos = agente, herramientas, agente, herramientas, agente
 
         modelo.por_defecto = None
         modelo.respuestas = [AIMessage("Listo.")]
@@ -163,6 +164,7 @@ def test_recortar_historial_empieza_en_una_pregunta() -> None:
     mensajes = _conversacion_larga(20)
     recortados = recortar_historial(mensajes, max_tokens=600)
     assert 0 < len(recortados) < len(mensajes)
+    assert count_tokens_approximately(recortados) <= 600
     assert isinstance(recortados[0], HumanMessage)
     assert recortados[-1] is mensajes[-1]
 
@@ -182,5 +184,59 @@ async def test_el_modelo_recibe_el_historial_recortado(base: BaseDePedidos) -> N
         await preguntar(grafo, f"Pregunta {i}", "t1")
     estado = await grafo.aget_state(_config("t1"))
     assert len(estado.values["messages"]) == 20  # el estado guarda todo
-    assert len(modelo.recibidos[-1]) < 20  # al modelo solo le llega lo reciente
+    historial = modelo.recibidos[-1][1:]  # sin el SystemMessage
+    assert len(historial) < 20  # al modelo solo le llega lo reciente
+    assert count_tokens_approximately(historial) <= 500
     assert modelo.recibidos[-1][-1].text == "Pregunta 9"
+
+
+async def test_citas_se_validan_contra_las_observaciones_del_hilo(settings: Settings, base: BaseDePedidos) -> None:
+    modelo = ModeloGuionado(
+        respuestas=[
+            pide(llamada("buscar_pedidos", "c1", cliente_id=102)),
+            AIMessage("3 pedidos por $14.500 [pedido 5003] [pedido 5009] [pedido 5016]."),
+            AIMessage("El último fue el [pedido 5016]; antes hubo uno inventado [pedido 5099]."),
+        ]
+    )
+    async with abrir_agente(settings, modelo, base) as grafo:
+        primero = await preguntar(grafo, "¿Pedidos del 102?", "t1")
+        de_memoria = await preguntar(grafo, "¿Y el último?", "t1")  # sin herramientas en este turno
+    assert primero.citas == [5003, 5009, 5016]
+    assert primero.citas_sin_respaldo == []
+    assert de_memoria.llamadas_a_herramientas == 0
+    assert de_memoria.citas == [5016, 5099]
+    assert de_memoria.citas_sin_respaldo == [5099]
+
+
+async def test_una_cita_de_un_pedido_que_fallo_no_tiene_respaldo(settings: Settings, base: BaseDePedidos) -> None:
+    modelo = ModeloGuionado(
+        respuestas=[pide(llamada("detalle_pedido", "c1", pedido_id=5099)), AIMessage("No existe [pedido 5099].")]
+    )
+    async with abrir_agente(settings, modelo, base) as grafo:
+        turno = await preguntar(grafo, "¿Qué tenía el pedido 5099?", "t1")
+    assert turno.citas_sin_respaldo == [5099]
+
+
+async def test_turno_interrumpido_no_rompe_el_hilo(settings: Settings, base: BaseDePedidos) -> None:
+    """Simula un Ctrl-C entre el pedido de herramienta y su respuesta, persistido en SQLite."""
+    async with abrir_agente(settings, ModeloGuionado(), base) as grafo:
+        huerfana = pide(llamada("buscar_pedidos", "c1", cliente_id=102))
+        await grafo.aupdate_state(_config("t1"), {"messages": [HumanMessage("¿Pedidos?"), huerfana]}, as_node="agente")
+
+    modelo = ModeloGuionado(respuestas=[AIMessage("Listo.")])
+    async with abrir_agente(settings, modelo, base) as grafo:
+        turno = await preguntar(grafo, "Otra pregunta", "t1")
+    assert turno.respuesta == "Listo."
+    tipos = [type(m).__name__ for m in modelo.recibidos[0]]
+    assert tipos == ["SystemMessage", "HumanMessage", "AIMessage", "ToolMessage", "HumanMessage"]
+    cancelada = modelo.recibidos[0][3]
+    assert isinstance(cancelada, ToolMessage) and cancelada.tool_call_id == "c1" and "interrumpió" in cancelada.text
+
+
+async def test_cerrar_llamadas_pendientes_no_toca_un_hilo_sano(settings: Settings, base: BaseDePedidos) -> None:
+    async with abrir_agente(settings, ModeloGuionado(respuestas=[AIMessage("Hola.")]), base) as grafo:
+        await preguntar(grafo, "Hola", "t1")
+        antes = await grafo.aget_state(_config("t1"))
+        assert await cerrar_llamadas_pendientes(grafo, _config("t1"), "x") == 0
+        despues = await grafo.aget_state(_config("t1"))
+    assert despues.config == antes.config  # no se creó un checkpoint nuevo

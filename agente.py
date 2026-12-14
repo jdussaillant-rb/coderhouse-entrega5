@@ -34,6 +34,7 @@ from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from typing import Annotated, Any
 
+import openai
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import (
     AIMessage,
@@ -57,7 +58,7 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from base_datos import BaseDePedidos
 from config import ConfiguracionInvalidaError, FaltaVariableError, Settings, crear_llm
 from herramientas import crear_herramientas
-from traza import Turno, formatear_log, pasos_de_mensaje
+from traza import Turno, extraer_citas, formatear_log, pasos_de_mensaje, pedidos_observados
 
 SISTEMA = """Eres el asistente de ventas de Papelera Austral, una distribuidora de artículos de oficina.
 Respondes en español preguntas sobre clientes y pedidos usando SOLO los datos de las herramientas.
@@ -71,8 +72,12 @@ Reglas:
   corrige los argumentos y vuelve a llamarla. Solo si tras el segundo intento sigue sin resultado, o si
   hay varios clientes posibles, pregunta al usuario en vez de adivinar.
 - Usa el contexto de la conversación para preguntas de seguimiento ("¿y el último?").
-- Responde breve, con montos en pesos chilenos con punto de miles (por ejemplo $14.500) y cita los
-  IDs de los pedidos que respaldan la respuesta (por ejemplo "pedido 5009")."""
+- Responde breve, con montos en pesos chilenos con punto de miles (por ejemplo $14.500).
+- Si tu respuesta usa datos de pedidos (montos, fechas, productos), termínala SIEMPRE con una línea
+  de fuentes que liste cada pedido que la respalda, uno por corchete, con IDs tomados de los
+  resultados de las herramientas (copia su campo "cita"), también si respondes de memoria.
+  Ejemplo: "Fuentes: [pedido 5003] [pedido 5009] [pedido 5016]".
+  Omite esa línea solo si no usaste datos de pedidos (un saludo o una pregunta de aclaración)."""
 
 
 class EstadoAgente(MessagesState):
@@ -166,36 +171,58 @@ async def abrir_agente(
         )
 
 
+def describir_error_de_api(error: openai.APIError) -> str:
+    """Mensaje de una línea para errores de OpenAI (clave inválida, sin red, modelo inexistente)."""
+    if isinstance(error, openai.AuthenticationError):
+        return "OpenAI rechazó la API key: revisa OPENAI_API_KEY en .env."
+    if isinstance(error, openai.NotFoundError):
+        return "OpenAI no encontró el modelo: revisa LLM_MODEL en .env."
+    if isinstance(error, openai.APIConnectionError):
+        return "No se pudo conectar con OpenAI: revisa la conexión a internet."
+    return f"Error de la API de OpenAI: {error}"
+
+
 def _aviso_limite(recursion_limit: int) -> str:
     return (
-        f"No llegué a una respuesta dentro del límite de {recursion_limit} pasos. "
-        "¿Puedes acotar la pregunta (por ejemplo, indicando el cliente o el pedido)?"
+        f"No llegué a una respuesta dentro del límite de {recursion_limit} pasos. Puedes pedirme que lo "
+        "intente de nuevo (retomo lo ya consultado) o acotar la pregunta indicando el cliente o el pedido."
     )
 
 
-async def _cerrar_turno_cortado(grafo: Grafo, config: RunnableConfig, aviso: str) -> None:
-    """Deja el hilo en un estado válido tras un ``GraphRecursionError``.
+async def cerrar_llamadas_pendientes(
+    grafo: Grafo, config: RunnableConfig, motivo: str, aviso: str | None = None
+) -> int:
+    """Responde como canceladas las llamadas a herramientas que quedaron sin respuesta.
 
-    Si el corte ocurrió después de que el modelo pidió herramientas, el historial
-    queda con llamadas sin respuesta y la API rechazaría el siguiente turno. Se
-    responden como canceladas y se agrega el aviso final.
+    Pasa si el turno se cortó entre que el modelo pidió herramientas y el
+    ``ToolNode`` respondió: por ``recursion_limit``, por Ctrl-C o por una excepción.
+    Un ``AIMessage`` con ``tool_calls`` sin sus ``ToolMessage`` hace que la API
+    rechace todos los turnos siguientes del hilo, y con SQLite eso quedaría
+    guardado. ``aviso`` agrega además un mensaje final del agente. Devuelve
+    cuántas llamadas cerró.
     """
     estado = await grafo.aget_state(config)
     mensajes: list[AnyMessage] = estado.values.get("messages", [])
     pendientes = mensajes[-1].tool_calls if mensajes and isinstance(mensajes[-1], AIMessage) else []
     cierre: list[AnyMessage] = [
-        ToolMessage(content="Cancelada: se alcanzó el límite de pasos.", tool_call_id=c["id"] or "", name=c["name"], status="error")
+        ToolMessage(content=f"Cancelada: {motivo}.", tool_call_id=c["id"] or "", name=c["name"], status="error")
         for c in pendientes
     ]
-    cierre.append(AIMessage(content=aviso))
-    await grafo.aupdate_state(config, {"messages": cierre}, as_node="agente")
+    if aviso:
+        cierre.append(AIMessage(content=aviso))
+    if cierre:
+        # as_node="agente": el último mensaje no trae tool_calls, así que el hilo queda terminado (END).
+        await grafo.aupdate_state(config, {"messages": cierre}, as_node="agente")
+    return len(pendientes)
 
 
-async def preguntar(grafo: Grafo, pregunta: str, thread_id: str, recursion_limit: int = 10) -> Turno:
+async def preguntar(grafo: Grafo, pregunta: str, thread_id: str, recursion_limit: int = 12) -> Turno:
     """Ejecuta un turno en el hilo ``thread_id`` y devuelve su traza ReAct."""
     config: RunnableConfig = {"configurable": {"thread_id": thread_id}, "recursion_limit": recursion_limit}
     turno = Turno(thread_id=thread_id, pregunta=pregunta)
     inicio = time.perf_counter()
+    # Un turno anterior interrumpido (Ctrl-C, excepción) pudo dejar llamadas sin respuesta.
+    await cerrar_llamadas_pendientes(grafo, config, "el turno anterior se interrumpió")
     try:
         async for actualizacion in grafo.astream(
             EstadoAgente(messages=[HumanMessage(pregunta)], herramientas_usadas=[]), config, stream_mode="updates"
@@ -206,11 +233,17 @@ async def preguntar(grafo: Grafo, pregunta: str, thread_id: str, recursion_limit
     except GraphRecursionError:
         turno.limite_alcanzado = True
         turno.respuesta = _aviso_limite(recursion_limit)
-        await _cerrar_turno_cortado(grafo, config, turno.respuesta)
+        await cerrar_llamadas_pendientes(grafo, config, "se alcanzó el límite de pasos", aviso=turno.respuesta)
     else:
         respuestas = [p.contenido for p in turno.pasos if p.tipo == "respuesta"]
         turno.respuesta = respuestas[-1] if respuestas else ""
     turno.llamadas_a_herramientas = sum(1 for p in turno.pasos if p.tipo == "accion")
+    turno.citas = extraer_citas(turno.respuesta)
+    if turno.citas:
+        # Se valida contra todo el hilo: una respuesta de memoria cita observaciones de turnos anteriores.
+        estado = await grafo.aget_state(config)
+        observados = pedidos_observados(estado.values.get("messages", []))
+        turno.citas_sin_respaldo = [c for c in turno.citas if c not in observados]
     turno.duracion_s = round(time.perf_counter() - inicio, 2)
     return turno
 
@@ -220,6 +253,8 @@ async def _main(argv: list[str] | None = None) -> int:
     parser.add_argument("pregunta", nargs="?", help="Pregunta única; sin ella se abre una conversación.")
     parser.add_argument("--thread", default="principal", help="ID del hilo de conversación (default: principal).")
     args = parser.parse_args(argv)
+    if args.pregunta is not None and not args.pregunta.strip():
+        parser.error("la pregunta no puede estar vacía")
     try:
         settings = Settings.from_env()
         async with abrir_agente(settings) as grafo:
@@ -227,11 +262,15 @@ async def _main(argv: list[str] | None = None) -> int:
                 print(formatear_log(await preguntar(grafo, args.pregunta, args.thread, settings.recursion_limit)))
                 return 0
             print(f"Hilo '{args.thread}'. Escribe tu pregunta (vacío para salir).")
-            while pregunta := (await asyncio.to_thread(input, "> ")).strip():
+            # input() bloqueante a propósito: no hay otras tareas en el loop y así Ctrl-C corta al instante.
+            while pregunta := input("> ").strip():
                 print(formatear_log(await preguntar(grafo, pregunta, args.thread, settings.recursion_limit)))
             return 0
     except (ConfiguracionInvalidaError, FaltaVariableError) as exc:
         print(exc, file=sys.stderr)
+        return 1
+    except openai.APIError as exc:
+        print(describir_error_de_api(exc), file=sys.stderr)
         return 1
     except (EOFError, KeyboardInterrupt):
         return 0
