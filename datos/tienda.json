@@ -1,0 +1,68 @@
+{
+  "descripcion": "Base de pedidos de Papelera Austral, distribuidora ficticia de artículos de oficina. Montos en pesos chilenos (CLP).",
+  "clientes": [
+    {"id": 101, "nombre": "Ferretería El Roble", "ciudad": "Temuco"},
+    {"id": 102, "nombre": "Librería Central", "ciudad": "Santiago"},
+    {"id": 103, "nombre": "Comercial Los Andes SpA", "ciudad": "Los Andes"},
+    {"id": 104, "nombre": "Transportes Andes Ltda.", "ciudad": "Calama"},
+    {"id": 105, "nombre": "Distribuidora del Pacífico Ltda.", "ciudad": "Valparaíso"},
+    {"id": 106, "nombre": "Clínica Dental Sonrisa", "ciudad": "Concepción"},
+    {"id": 107, "nombre": "Colegio San Esteban", "ciudad": "Rancagua"},
+    {"id": 108, "nombre": "Café Aroma", "ciudad": "La Serena"}
+  ],
+  "pedidos": [
+    {"id": 5001, "cliente_id": 101, "fecha": "2026-01-08", "estado": "pagado", "items": [
+      {"producto": "Cinta de embalaje", "cantidad": 2, "precio_unitario": 1290},
+      {"producto": "Corchetera", "cantidad": 1, "precio_unitario": 3990}]},
+    {"id": 5002, "cliente_id": 105, "fecha": "2026-01-15", "estado": "pagado", "items": [
+      {"producto": "Resma carta", "cantidad": 10, "precio_unitario": 1700},
+      {"producto": "Caja de clips", "cantidad": 5, "precio_unitario": 450}]},
+    {"id": 5003, "cliente_id": 102, "fecha": "2026-01-22", "estado": "pagado", "items": [
+      {"producto": "Cuaderno universitario", "cantidad": 2, "precio_unitario": 1200},
+      {"producto": "Lápiz pasta azul", "cantidad": 3, "precio_unitario": 600}]},
+    {"id": 5004, "cliente_id": 103, "fecha": "2026-02-03", "estado": "pagado", "items": [
+      {"producto": "Pizarra blanca", "cantidad": 1, "precio_unitario": 24990},
+      {"producto": "Destacador", "cantidad": 4, "precio_unitario": 600}]},
+    {"id": 5005, "cliente_id": 106, "fecha": "2026-02-10", "estado": "pagado", "items": [
+      {"producto": "Archivador lomo ancho", "cantidad": 2, "precio_unitario": 2300},
+      {"producto": "Calculadora", "cantidad": 1, "precio_unitario": 7490}]},
+    {"id": 5006, "cliente_id": 105, "fecha": "2026-02-18", "estado": "pagado", "items": [
+      {"producto": "Tóner HP 58A", "cantidad": 2, "precio_unitario": 48900},
+      {"producto": "Resma carta", "cantidad": 20, "precio_unitario": 1700}]},
+    {"id": 5007, "cliente_id": 104, "fecha": "2026-02-25", "estado": "pagado", "items": [
+      {"producto": "Cinta de embalaje", "cantidad": 6, "precio_unitario": 1290},
+      {"producto": "Sobres manila (pack 50)", "cantidad": 2, "precio_unitario": 4500}]},
+    {"id": 5008, "cliente_id": 107, "fecha": "2026-03-04", "estado": "pagado", "items": [
+      {"producto": "Cuaderno universitario", "cantidad": 30, "precio_unitario": 1200},
+      {"producto": "Lápiz pasta azul", "cantidad": 40, "precio_unitario": 600}]},
+    {"id": 5009, "cliente_id": 102, "fecha": "2026-03-12", "estado": "pagado", "items": [
+      {"producto": "Resma carta", "cantidad": 4, "precio_unitario": 1700}]},
+    {"id": 5010, "cliente_id": 103, "fecha": "2026-03-20", "estado": "anulado", "items": [
+      {"producto": "Silla ergonómica", "cantidad": 1, "precio_unitario": 89990}]},
+    {"id": 5011, "cliente_id": 108, "fecha": "2026-04-02", "estado": "pagado", "items": [
+      {"producto": "Calculadora", "cantidad": 2, "precio_unitario": 7490},
+      {"producto": "Corchetera", "cantidad": 1, "precio_unitario": 3990}]},
+    {"id": 5012, "cliente_id": 105, "fecha": "2026-04-09", "estado": "pendiente", "items": [
+      {"producto": "Pizarra blanca", "cantidad": 3, "precio_unitario": 24990}]},
+    {"id": 5013, "cliente_id": 101, "fecha": "2026-04-17", "estado": "pagado", "items": [
+      {"producto": "Tóner HP 58A", "cantidad": 1, "precio_unitario": 48900}]},
+    {"id": 5014, "cliente_id": 104, "fecha": "2026-05-06", "estado": "pendiente", "items": [
+      {"producto": "Silla ergonómica", "cantidad": 1, "precio_unitario": 89990},
+      {"producto": "Archivador lomo ancho", "cantidad": 2, "precio_unitario": 2300}]},
+    {"id": 5015, "cliente_id": 106, "fecha": "2026-05-14", "estado": "pagado", "items": [
+      {"producto": "Sobres manila (pack 50)", "cantidad": 5, "precio_unitario": 4500}]},
+    {"id": 5016, "cliente_id": 102, "fecha": "2026-05-21", "estado": "pagado", "items": [
+      {"producto": "Archivador lomo ancho", "cantidad": 1, "precio_unitario": 2300},
+      {"producto": "Destacador", "cantidad": 2, "precio_unitario": 600}]},
+    {"id": 5017, "cliente_id": 103, "fecha": "2026-06-03", "estado": "pagado", "items": [
+      {"producto": "Resma oficio", "cantidad": 8, "precio_unitario": 1900},
+      {"producto": "Caja de clips", "cantidad": 2, "precio_unitario": 450}]},
+    {"id": 5018, "cliente_id": 107, "fecha": "2026-06-11", "estado": "pendiente", "items": [
+      {"producto": "Pizarra blanca", "cantidad": 1, "precio_unitario": 24990},
+      {"producto": "Destacador", "cantidad": 10, "precio_unitario": 600}]},
+    {"id": 5019, "cliente_id": 105, "fecha": "2026-06-24", "estado": "anulado", "items": [
+      {"producto": "Calculadora", "cantidad": 5, "precio_unitario": 7490}]},
+    {"id": 5020, "cliente_id": 108, "fecha": "2026-07-02", "estado": "pagado", "items": [
+      {"producto": "Cinta de embalaje", "cantidad": 4, "precio_unitario": 1290}]}
+  ]
+}
