@@ -3,3 +3,6 @@
 pytest>=9.2,<10
 pytest-asyncio>=1.5,<2
 mypy>=2.4,<3
+# Cliente HTTP del SDK de openai (mismo rango que exige openai); tests/test_cli.py
+# lo importa directo para construir errores de API falsos.
+httpx2>=2.12,<3
