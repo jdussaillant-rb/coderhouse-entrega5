@@ -52,7 +52,8 @@ def crear_herramientas(base: BaseDePedidos) -> list[BaseTool]:
         compró o gastó, cuál fue su primer, último o más caro pedido. Devuelve
         JSON con: cliente, cantidad de pedidos, total en CLP (suma de los pedidos
         listados SIN contar los anulados), cuántos están anulados y la lista de
-        pedidos ordenada por fecha (el último de la lista es el más reciente).
+        pedidos ordenada por fecha (el último de la lista es el más reciente);
+        cada pedido trae su "cita" para la línea de fuentes.
         No trae los productos: para eso usa detalle_pedido con el pedido_id.
 
         Args:
@@ -68,7 +69,7 @@ def crear_herramientas(base: BaseDePedidos) -> list[BaseTool]:
         Úsala cuando pregunten qué se compró en un pedido concreto. Necesita el
         ID del pedido (cuatro dígitos, por ejemplo 5009), que se obtiene con
         buscar_pedidos; no lo inventes. Devuelve JSON con cliente, fecha,
-        estado, items y total en CLP.
+        estado, items, total en CLP y la "cita" del pedido.
 
         Args:
             pedido_id: ID numérico del pedido, tal como aparece en el resultado de buscar_pedidos.

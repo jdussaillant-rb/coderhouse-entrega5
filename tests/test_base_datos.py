@@ -94,3 +94,9 @@ async def test_detalle_pedido_calcula_subtotales(base: BaseDePedidos) -> None:
 async def test_detalle_pedido_inexistente(base: BaseDePedidos) -> None:
     with pytest.raises(ErrorDeConsulta, match="buscar_pedidos"):
         await base.detalle_pedido(1234)
+
+
+async def test_pedidos_traen_su_cita(base: BaseDePedidos) -> None:
+    resultado = await base.pedidos_de_cliente(102)
+    assert [p.cita for p in resultado.pedidos] == ["[pedido 5003]", "[pedido 5009]", "[pedido 5016]"]
+    assert (await base.detalle_pedido(5016)).cita == "[pedido 5016]"

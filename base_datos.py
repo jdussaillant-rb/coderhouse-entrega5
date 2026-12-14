@@ -81,11 +81,21 @@ class DatosTienda(BaseModel):
         return self
 
 
+def formato_cita(pedido_id: int) -> str:
+    """Cita lista para copiar en la respuesta; ``traza.extraer_citas`` la reconoce."""
+    return f"[pedido {pedido_id}]"
+
+
 class ResumenPedido(BaseModel):
     pedido_id: int
     fecha: str
     estado: Estado
     total: int
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def cita(self) -> str:
+        return formato_cita(self.pedido_id)
 
 
 class ResultadoPedidos(BaseModel):
@@ -104,6 +114,11 @@ class DetallePedido(BaseModel):
     estado: Estado
     items: list[Item]
     total: int
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def cita(self) -> str:
+        return formato_cita(self.pedido_id)
 
 
 def normalizar(texto: str) -> str:
