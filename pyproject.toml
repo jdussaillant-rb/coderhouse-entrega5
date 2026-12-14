@@ -1,0 +1,16 @@
+[project]
+name = "agente-pedidos-langgraph"
+version = "0.5.0"
+description = "Agente ReAct con LangGraph: herramientas sobre una base de pedidos simulada, ciclo de reintento y memoria persistente con SqliteSaver."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["config.py", "base_datos.py", "herramientas.py", "agente.py", "traza.py", "demo.py", "tests"]
