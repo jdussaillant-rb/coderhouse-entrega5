@@ -1,269 +1,818 @@
 {
-  "generada": "2026-12-14T10:27:43",
+  "generada": "2026-12-14T10:50:53",
   "modelo": "gpt-4o-mini",
-  "recursion_limit": 10,
-  "checkpointer": "AsyncSqliteSaver (checkpoints.sqlite)",
+  "recursion_limit": 12,
+  "checkpointer": "AsyncSqliteSaver (checkpoints_demo.sqlite)",
+  "resumen": {
+    "turnos": 11,
+    "llamadas_a_herramientas": 15,
+    "verificaciones_ok": 63,
+    "verificaciones_total": 63
+  },
   "sesiones": [
     {
       "descripcion": "Primera apertura del checkpointer",
-      "turnos": [
+      "resultados": [
         {
-          "thread_id": "pedidos-102",
-          "pregunta": "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?",
-          "pasos": [
-            {
-              "nodo": "agente",
-              "tipo": "accion",
-              "contenido": "buscar_pedidos(cliente_id=102)",
-              "herramienta": "buscar_pedidos",
-              "argumentos": {
-                "cliente_id": 102
+          "demuestra": "Autonomía: decide no usar herramientas",
+          "turno": {
+            "thread_id": "saludo",
+            "pregunta": "Hola, ¿qué puedes hacer por mí?",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "respuesta",
+                "contenido": "Hola, puedo ayudarte con consultas sobre clientes y pedidos de Papelera Austral. Puedo buscar información sobre clientes, listar sus pedidos, detallar productos de esos pedidos y más. ¿En qué puedo asistirte hoy?",
+                "herramienta": null,
+                "argumentos": null
               }
+            ],
+            "respuesta": "Hola, puedo ayudarte con consultas sobre clientes y pedidos de Papelera Austral. Puedo buscar información sobre clientes, listar sus pedidos, detallar productos de esos pedidos y más. ¿En qué puedo asistirte hoy?",
+            "llamadas_a_herramientas": 0,
+            "limite_alcanzado": false,
+            "citas": [],
+            "citas_sin_respaldo": [],
+            "duracion_s": 1.53
+          },
+          "verificaciones": [
+            {
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
             },
             {
-              "nodo": "herramientas",
-              "tipo": "observacion",
-              "contenido": "{\"cliente\":{\"id\":102,\"nombre\":\"Librería Central\",\"ciudad\":\"Santiago\"},\"filtro_estado\":null,\"cantidad\":3,\"total\":14500,\"anulados\":0,\"pedidos\":[{\"pedido_id\":5003,\"fecha\":\"2026-01-22\",\"estado\":\"pagado\",\"total\":4200},{\"pedido_id\":5009,\"fecha\":\"2026-03-12\",\"estado\":\"pagado\",\"total\":6800},{\"pedido_id\":5016,\"fecha\":\"2026-05-21\",\"estado\":\"pagado\",\"total\":3500}]}",
-              "herramienta": "buscar_pedidos",
-              "argumentos": null
+              "criterio": "límite de pasos no alcanzado",
+              "ok": true
             },
             {
-              "nodo": "agente",
-              "tipo": "respuesta",
-              "contenido": "El cliente 102, \"Librería Central\", tuvo un total de 3 pedidos, con un monto total de $14.500.",
-              "herramienta": null,
-              "argumentos": null
+              "criterio": "<= 0 llamadas (0)",
+              "ok": true
             }
-          ],
-          "respuesta": "El cliente 102, \"Librería Central\", tuvo un total de 3 pedidos, con un monto total de $14.500.",
-          "llamadas_a_herramientas": 1,
-          "limite_alcanzado": false,
-          "duracion_s": 2.75
+          ]
         },
         {
-          "thread_id": "pedidos-102",
-          "pregunta": "¿Y el último?",
-          "pasos": [
-            {
-              "nodo": "agente",
-              "tipo": "accion",
-              "contenido": "buscar_pedidos(cliente_id=102)",
-              "herramienta": "buscar_pedidos",
-              "argumentos": {
-                "cliente_id": 102
+          "demuestra": "Ejemplo de la consigna",
+          "turno": {
+            "thread_id": "pedidos-102",
+            "pregunta": "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_pedidos(cliente_id=102)",
+                "herramienta": "buscar_pedidos",
+                "argumentos": {
+                  "cliente_id": 102
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "{\"cliente\":{\"id\":102,\"nombre\":\"Librería Central\",\"ciudad\":\"Santiago\"},\"filtro_estado\":null,\"cantidad\":3,\"total\":14500,\"anulados\":0,\"pedidos\":[{\"pedido_id\":5003,\"fecha\":\"2026-01-22\",\"estado\":\"pagado\",\"total\":4200,\"cita\":\"[pedido 5003]\"},{\"pedido_id\":5009,\"fecha\":\"2026-03-12\",\"estado\":\"pagado\",\"total\":6800,\"cita\":\"[pedido 5009]\"},{\"pedido_id\":5016,\"fecha\":\"2026-05-21\",\"estado\":\"pagado\",\"total\":3500,\"cita\":\"[pedido 5016]\"}]}",
+                "herramienta": "buscar_pedidos",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "respuesta",
+                "contenido": "El cliente 102, Librería Central, tuvo un total de 3 pedidos, con un monto total de $14.500. \n\nFuentes: [pedido 5003] [pedido 5009] [pedido 5016].",
+                "herramienta": null,
+                "argumentos": null
               }
+            ],
+            "respuesta": "El cliente 102, Librería Central, tuvo un total de 3 pedidos, con un monto total de $14.500. \n\nFuentes: [pedido 5003] [pedido 5009] [pedido 5016].",
+            "llamadas_a_herramientas": 1,
+            "limite_alcanzado": false,
+            "citas": [
+              5003,
+              5009,
+              5016
+            ],
+            "citas_sin_respaldo": [],
+            "duracion_s": 2.9
+          },
+          "verificaciones": [
+            {
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
             },
             {
-              "nodo": "herramientas",
-              "tipo": "observacion",
-              "contenido": "{\"cliente\":{\"id\":102,\"nombre\":\"Librería Central\",\"ciudad\":\"Santiago\"},\"filtro_estado\":null,\"cantidad\":3,\"total\":14500,\"anulados\":0,\"pedidos\":[{\"pedido_id\":5003,\"fecha\":\"2026-01-22\",\"estado\":\"pagado\",\"total\":4200},{\"pedido_id\":5009,\"fecha\":\"2026-03-12\",\"estado\":\"pagado\",\"total\":6800},{\"pedido_id\":5016,\"fecha\":\"2026-05-21\",\"estado\":\"pagado\",\"total\":3500}]}",
-              "herramienta": "buscar_pedidos",
-              "argumentos": null
+              "criterio": "límite de pasos no alcanzado",
+              "ok": true
             },
             {
-              "nodo": "agente",
-              "tipo": "accion",
-              "contenido": "detalle_pedido(pedido_id=5016)",
-              "herramienta": "detalle_pedido",
-              "argumentos": {
-                "pedido_id": 5016
-              }
+              "criterio": ">= 1 llamadas (1)",
+              "ok": true
             },
             {
-              "nodo": "herramientas",
-              "tipo": "observacion",
-              "contenido": "{\"pedido_id\":5016,\"cliente\":{\"id\":102,\"nombre\":\"Librería Central\",\"ciudad\":\"Santiago\"},\"fecha\":\"2026-05-21\",\"estado\":\"pagado\",\"items\":[{\"producto\":\"Archivador lomo ancho\",\"cantidad\":1,\"precio_unitario\":2300,\"subtotal\":2300},{\"producto\":\"Destacador\",\"cantidad\":2,\"precio_unitario\":600,\"subtotal\":1200}],\"total\":3500}",
-              "herramienta": "detalle_pedido",
-              "argumentos": null
+              "criterio": "usa buscar_pedidos",
+              "ok": true
             },
             {
-              "nodo": "agente",
-              "tipo": "respuesta",
-              "contenido": "El último pedido del cliente 102, \"Librería Central\", fue realizado el 21 de mayo de 2026, con un total de $3.500. Este pedido incluyó:\n\n- 1 Archivador lomo ancho a $2.300\n- 2 Destacadores a $600 cada uno (subtotal $1.200)",
-              "herramienta": null,
-              "argumentos": null
+              "criterio": "llama con cliente_id=102",
+              "ok": true
+            },
+            {
+              "criterio": "responde '14.500'",
+              "ok": true
+            },
+            {
+              "criterio": "cita [pedido 5003]",
+              "ok": true
+            },
+            {
+              "criterio": "cita [pedido 5009]",
+              "ok": true
+            },
+            {
+              "criterio": "cita [pedido 5016]",
+              "ok": true
             }
-          ],
-          "respuesta": "El último pedido del cliente 102, \"Librería Central\", fue realizado el 21 de mayo de 2026, con un total de $3.500. Este pedido incluyó:\n\n- 1 Archivador lomo ancho a $2.300\n- 2 Destacadores a $600 cada uno (subtotal $1.200)",
-          "llamadas_a_herramientas": 2,
-          "limite_alcanzado": false,
-          "duracion_s": 4.08
+          ]
         },
         {
-          "thread_id": "multipaso",
-          "pregunta": "¿Qué productos compró Distribuidora Pacífico en su pedido más caro?",
-          "pasos": [
-            {
-              "nodo": "agente",
-              "tipo": "accion",
-              "contenido": "buscar_clientes(texto=\"Distribuidora Pacífico\")",
-              "herramienta": "buscar_clientes",
-              "argumentos": {
-                "texto": "Distribuidora Pacífico"
+          "demuestra": "Memoria del hilo en una pregunta de seguimiento",
+          "turno": {
+            "thread_id": "pedidos-102",
+            "pregunta": "¿Y el último?",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "detalle_pedido(pedido_id=5016)",
+                "herramienta": "detalle_pedido",
+                "argumentos": {
+                  "pedido_id": 5016
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "{\"pedido_id\":5016,\"cliente\":{\"id\":102,\"nombre\":\"Librería Central\",\"ciudad\":\"Santiago\"},\"fecha\":\"2026-05-21\",\"estado\":\"pagado\",\"items\":[{\"producto\":\"Archivador lomo ancho\",\"cantidad\":1,\"precio_unitario\":2300,\"subtotal\":2300},{\"producto\":\"Destacador\",\"cantidad\":2,\"precio_unitario\":600,\"subtotal\":1200}],\"total\":3500,\"cita\":\"[pedido 5016]\"}",
+                "herramienta": "detalle_pedido",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "respuesta",
+                "contenido": "El último pedido del cliente 102, Librería Central, fue realizado el 21 de mayo de 2026. Este pedido fue pagado y tuvo un total de $3.500. \n\nLos productos incluidos en este pedido fueron:\n- 1 Archivador lomo ancho a $2.300\n- 2 Destacadores a $600 cada uno (subtotal $1.200)\n\nFuentes: [pedido 5016].",
+                "herramienta": null,
+                "argumentos": null
               }
+            ],
+            "respuesta": "El último pedido del cliente 102, Librería Central, fue realizado el 21 de mayo de 2026. Este pedido fue pagado y tuvo un total de $3.500. \n\nLos productos incluidos en este pedido fueron:\n- 1 Archivador lomo ancho a $2.300\n- 2 Destacadores a $600 cada uno (subtotal $1.200)\n\nFuentes: [pedido 5016].",
+            "llamadas_a_herramientas": 1,
+            "limite_alcanzado": false,
+            "citas": [
+              5016
+            ],
+            "citas_sin_respaldo": [],
+            "duracion_s": 2.92
+          },
+          "verificaciones": [
+            {
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
             },
             {
-              "nodo": "herramientas",
-              "tipo": "error",
-              "contenido": "ERROR: No hay clientes cuyo nombre contenga 'Distribuidora Pacífico'. La búsqueda exige que el texto aparezca tal cual dentro del nombre: reintenta con UNA sola palabra distintiva del nombre (sin artículos ni 'SpA'/'Ltda.'). Si tampoco aparece, pide al usuario el nombre exacto o el ID del cliente.\nCorrige los argumentos y reintenta, o pide una aclaración al usuario.",
-              "herramienta": "buscar_clientes",
-              "argumentos": null
+              "criterio": "límite de pasos no alcanzado",
+              "ok": true
             },
             {
-              "nodo": "agente",
-              "tipo": "accion",
-              "contenido": "buscar_clientes(texto=\"Pacífico\")",
-              "herramienta": "buscar_clientes",
-              "argumentos": {
-                "texto": "Pacífico"
-              }
+              "criterio": ">= 1 llamadas (1)",
+              "ok": true
             },
             {
-              "nodo": "herramientas",
-              "tipo": "observacion",
-              "contenido": "[{\"id\": 105, \"nombre\": \"Distribuidora del Pacífico Ltda.\", \"ciudad\": \"Valparaíso\"}]",
-              "herramienta": "buscar_clientes",
-              "argumentos": null
+              "criterio": "usa detalle_pedido",
+              "ok": true
             },
             {
-              "nodo": "agente",
-              "tipo": "accion",
-              "contenido": "buscar_pedidos(cliente_id=105)",
-              "herramienta": "buscar_pedidos",
-              "argumentos": {
-                "cliente_id": 105
-              }
+              "criterio": "responde 'Archivador'",
+              "ok": true
             },
             {
-              "nodo": "herramientas",
-              "tipo": "observacion",
-              "contenido": "{\"cliente\":{\"id\":105,\"nombre\":\"Distribuidora del Pacífico Ltda.\",\"ciudad\":\"Valparaíso\"},\"filtro_estado\":null,\"cantidad\":4,\"total\":226020,\"anulados\":1,\"pedidos\":[{\"pedido_id\":5002,\"fecha\":\"2026-01-15\",\"estado\":\"pagado\",\"total\":19250},{\"pedido_id\":5006,\"fecha\":\"2026-02-18\",\"estado\":\"pagado\",\"total\":131800},{\"pedido_id\":5012,\"fecha\":\"2026-04-09\",\"estado\":\"pendiente\",\"total\":74970},{\"pedido_id\":5019,\"fecha\":\"2026-06-24\",\"estado\":\"anulado\",\"total\":37450}]}",
-              "herramienta": "buscar_pedidos",
-              "argumentos": null
-            },
-            {
-              "nodo": "agente",
-              "tipo": "accion",
-              "contenido": "detalle_pedido(pedido_id=5006)",
-              "herramienta": "detalle_pedido",
-              "argumentos": {
-                "pedido_id": 5006
-              }
-            },
-            {
-              "nodo": "herramientas",
-              "tipo": "observacion",
-              "contenido": "{\"pedido_id\":5006,\"cliente\":{\"id\":105,\"nombre\":\"Distribuidora del Pacífico Ltda.\",\"ciudad\":\"Valparaíso\"},\"fecha\":\"2026-02-18\",\"estado\":\"pagado\",\"items\":[{\"producto\":\"Tóner HP 58A\",\"cantidad\":2,\"precio_unitario\":48900,\"subtotal\":97800},{\"producto\":\"Resma carta\",\"cantidad\":20,\"precio_unitario\":1700,\"subtotal\":34000}],\"total\":131800}",
-              "herramienta": "detalle_pedido",
-              "argumentos": null
-            },
-            {
-              "nodo": "agente",
-              "tipo": "respuesta",
-              "contenido": "Distribuidora del Pacífico Ltda. realizó su pedido más caro el 18 de febrero de 2026, con un total de $131.800 (pedido 5006). Los productos comprados fueron:\n\n- 2 Tóner HP 58A a $48.900 cada uno (subtotal $97.800)\n- 20 Resmas carta a $1.700 cada una (subtotal $34.000)",
-              "herramienta": null,
-              "argumentos": null
+              "criterio": "cita [pedido 5016]",
+              "ok": true
             }
-          ],
-          "respuesta": "Distribuidora del Pacífico Ltda. realizó su pedido más caro el 18 de febrero de 2026, con un total de $131.800 (pedido 5006). Los productos comprados fueron:\n\n- 2 Tóner HP 58A a $48.900 cada uno (subtotal $97.800)\n- 20 Resmas carta a $1.700 cada una (subtotal $34.000)",
-          "llamadas_a_herramientas": 4,
-          "limite_alcanzado": false,
-          "duracion_s": 6.63
+          ]
         },
         {
-          "thread_id": "aclaracion",
-          "pregunta": "¿Cuánto ha gastado Andes en total?",
-          "pasos": [
-            {
-              "nodo": "agente",
-              "tipo": "razonamiento",
-              "contenido": "Primero, necesito obtener el ID del cliente \"Andes\" para poder buscar sus pedidos. Voy a buscarlo ahora. \n\nBuscando el ID del cliente \"Andes\".",
-              "herramienta": null,
-              "argumentos": null
-            },
-            {
-              "nodo": "agente",
-              "tipo": "accion",
-              "contenido": "buscar_clientes(texto=\"Andes\")",
-              "herramienta": "buscar_clientes",
-              "argumentos": {
-                "texto": "Andes"
+          "demuestra": "Ciclo de retorno: falla, reintenta y encadena 3 herramientas",
+          "turno": {
+            "thread_id": "multipaso",
+            "pregunta": "¿Qué productos compró Distribuidora Pacífico en su pedido más caro?",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_clientes(texto=\"Distribuidora Pacífico\")",
+                "herramienta": "buscar_clientes",
+                "argumentos": {
+                  "texto": "Distribuidora Pacífico"
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "error",
+                "contenido": "ERROR: No hay clientes cuyo nombre contenga 'Distribuidora Pacífico'. La búsqueda exige que el texto aparezca tal cual dentro del nombre: reintenta con UNA sola palabra distintiva del nombre (sin artículos ni 'SpA'/'Ltda.'). Si tampoco aparece, pide al usuario el nombre exacto o el ID del cliente.\nCorrige los argumentos y reintenta, o pide una aclaración al usuario.",
+                "herramienta": "buscar_clientes",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_clientes(texto=\"Pacífico\")",
+                "herramienta": "buscar_clientes",
+                "argumentos": {
+                  "texto": "Pacífico"
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "[{\"id\": 105, \"nombre\": \"Distribuidora del Pacífico Ltda.\", \"ciudad\": \"Valparaíso\"}]",
+                "herramienta": "buscar_clientes",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_pedidos(cliente_id=105)",
+                "herramienta": "buscar_pedidos",
+                "argumentos": {
+                  "cliente_id": 105
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "{\"cliente\":{\"id\":105,\"nombre\":\"Distribuidora del Pacífico Ltda.\",\"ciudad\":\"Valparaíso\"},\"filtro_estado\":null,\"cantidad\":4,\"total\":226020,\"anulados\":1,\"pedidos\":[{\"pedido_id\":5002,\"fecha\":\"2026-01-15\",\"estado\":\"pagado\",\"total\":19250,\"cita\":\"[pedido 5002]\"},{\"pedido_id\":5006,\"fecha\":\"2026-02-18\",\"estado\":\"pagado\",\"total\":131800,\"cita\":\"[pedido 5006]\"},{\"pedido_id\":5012,\"fecha\":\"2026-04-09\",\"estado\":\"pendiente\",\"total\":74970,\"cita\":\"[pedido 5012]\"},{\"pedido_id\":5019,\"fecha\":\"2026-06-24\",\"estado\":\"anulado\",\"total\":37450,\"cita\":\"[pedido 5019]\"}]}",
+                "herramienta": "buscar_pedidos",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "detalle_pedido(pedido_id=5006)",
+                "herramienta": "detalle_pedido",
+                "argumentos": {
+                  "pedido_id": 5006
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "{\"pedido_id\":5006,\"cliente\":{\"id\":105,\"nombre\":\"Distribuidora del Pacífico Ltda.\",\"ciudad\":\"Valparaíso\"},\"fecha\":\"2026-02-18\",\"estado\":\"pagado\",\"items\":[{\"producto\":\"Tóner HP 58A\",\"cantidad\":2,\"precio_unitario\":48900,\"subtotal\":97800},{\"producto\":\"Resma carta\",\"cantidad\":20,\"precio_unitario\":1700,\"subtotal\":34000}],\"total\":131800,\"cita\":\"[pedido 5006]\"}",
+                "herramienta": "detalle_pedido",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "respuesta",
+                "contenido": "Distribuidora del Pacífico Ltda. realizó su pedido más caro el 18 de febrero de 2026, con un total de $131.800. Los productos comprados fueron:\n\n- 2 Tóner HP 58A a $48.900 cada uno (subtotal $97.800)\n- 20 Resmas carta a $1.700 cada una (subtotal $34.000)\n\nFuentes: [pedido 5006]",
+                "herramienta": null,
+                "argumentos": null
               }
+            ],
+            "respuesta": "Distribuidora del Pacífico Ltda. realizó su pedido más caro el 18 de febrero de 2026, con un total de $131.800. Los productos comprados fueron:\n\n- 2 Tóner HP 58A a $48.900 cada uno (subtotal $97.800)\n- 20 Resmas carta a $1.700 cada una (subtotal $34.000)\n\nFuentes: [pedido 5006]",
+            "llamadas_a_herramientas": 4,
+            "limite_alcanzado": false,
+            "citas": [
+              5006
+            ],
+            "citas_sin_respaldo": [],
+            "duracion_s": 6.63
+          },
+          "verificaciones": [
+            {
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
             },
             {
-              "nodo": "herramientas",
-              "tipo": "observacion",
-              "contenido": "[{\"id\": 103, \"nombre\": \"Comercial Los Andes SpA\", \"ciudad\": \"Los Andes\"}, {\"id\": 104, \"nombre\": \"Transportes Andes Ltda.\", \"ciudad\": \"Calama\"}]",
-              "herramienta": "buscar_clientes",
-              "argumentos": null
+              "criterio": "límite de pasos no alcanzado",
+              "ok": true
             },
             {
-              "nodo": "agente",
-              "tipo": "respuesta",
-              "contenido": "He encontrado dos clientes con el nombre \"Andes\": \n\n1. Comercial Los Andes SpA (ID: 103)\n2. Transportes Andes Ltda. (ID: 104)\n\n¿A cuál de ellos te refieres?",
-              "herramienta": null,
-              "argumentos": null
+              "criterio": ">= 4 llamadas (4)",
+              "ok": true
+            },
+            {
+              "criterio": "usa buscar_clientes",
+              "ok": true
+            },
+            {
+              "criterio": "usa buscar_pedidos",
+              "ok": true
+            },
+            {
+              "criterio": "usa detalle_pedido",
+              "ok": true
+            },
+            {
+              "criterio": "recibe un error de herramienta",
+              "ok": true
+            },
+            {
+              "criterio": "responde '131.800'",
+              "ok": true
+            },
+            {
+              "criterio": "responde 'Tóner'",
+              "ok": true
+            },
+            {
+              "criterio": "cita [pedido 5006]",
+              "ok": true
             }
-          ],
-          "respuesta": "He encontrado dos clientes con el nombre \"Andes\": \n\n1. Comercial Los Andes SpA (ID: 103)\n2. Transportes Andes Ltda. (ID: 104)\n\n¿A cuál de ellos te refieres?",
-          "llamadas_a_herramientas": 1,
-          "limite_alcanzado": false,
-          "duracion_s": 3.46
+          ]
         },
         {
-          "thread_id": "aclaracion",
-          "pregunta": "Comercial Los Andes",
-          "pasos": [
-            {
-              "nodo": "agente",
-              "tipo": "accion",
-              "contenido": "buscar_pedidos(cliente_id=103)",
-              "herramienta": "buscar_pedidos",
-              "argumentos": {
-                "cliente_id": 103
+          "demuestra": "Pide aclaración: dos clientes coinciden",
+          "turno": {
+            "thread_id": "aclaracion",
+            "pregunta": "¿Cuánto ha gastado Andes en total?",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "razonamiento",
+                "contenido": "Primero, necesito obtener el ID del cliente \"Andes\" para poder buscar sus pedidos. Voy a buscarlo ahora. \n\nBuscando el ID del cliente \"Andes\".",
+                "herramienta": null,
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_clientes(texto=\"Andes\")",
+                "herramienta": "buscar_clientes",
+                "argumentos": {
+                  "texto": "Andes"
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "[{\"id\": 103, \"nombre\": \"Comercial Los Andes SpA\", \"ciudad\": \"Los Andes\"}, {\"id\": 104, \"nombre\": \"Transportes Andes Ltda.\", \"ciudad\": \"Calama\"}]",
+                "herramienta": "buscar_clientes",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "respuesta",
+                "contenido": "He encontrado dos clientes con el nombre \"Andes\": \n\n1. Comercial Los Andes SpA (ID: 103)\n2. Transportes Andes Ltda. (ID: 104)\n\n¿A cuál de ellos te refieres?",
+                "herramienta": null,
+                "argumentos": null
               }
+            ],
+            "respuesta": "He encontrado dos clientes con el nombre \"Andes\": \n\n1. Comercial Los Andes SpA (ID: 103)\n2. Transportes Andes Ltda. (ID: 104)\n\n¿A cuál de ellos te refieres?",
+            "llamadas_a_herramientas": 1,
+            "limite_alcanzado": false,
+            "citas": [],
+            "citas_sin_respaldo": [],
+            "duracion_s": 3.41
+          },
+          "verificaciones": [
+            {
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
             },
             {
-              "nodo": "herramientas",
-              "tipo": "observacion",
-              "contenido": "{\"cliente\":{\"id\":103,\"nombre\":\"Comercial Los Andes SpA\",\"ciudad\":\"Los Andes\"},\"filtro_estado\":null,\"cantidad\":3,\"total\":43490,\"anulados\":1,\"pedidos\":[{\"pedido_id\":5004,\"fecha\":\"2026-02-03\",\"estado\":\"pagado\",\"total\":27390},{\"pedido_id\":5010,\"fecha\":\"2026-03-20\",\"estado\":\"anulado\",\"total\":89990},{\"pedido_id\":5017,\"fecha\":\"2026-06-03\",\"estado\":\"pagado\",\"total\":16100}]}",
-              "herramienta": "buscar_pedidos",
-              "argumentos": null
+              "criterio": "límite de pasos no alcanzado",
+              "ok": true
             },
             {
-              "nodo": "agente",
-              "tipo": "respuesta",
-              "contenido": "Comercial Los Andes SpA ha gastado un total de $43.490 en 3 pedidos, de los cuales 1 está anulado. Los detalles de los pedidos son los siguientes:\n\n- Pedido 5004: $27.390 (pagado)\n- Pedido 5010: $89.990 (anulado)\n- Pedido 5017: $16.100 (pagado)",
-              "herramienta": null,
-              "argumentos": null
+              "criterio": "<= 1 llamadas (1)",
+              "ok": true
+            },
+            {
+              "criterio": "usa buscar_clientes",
+              "ok": true
+            },
+            {
+              "criterio": "pregunta al usuario",
+              "ok": true
             }
-          ],
-          "respuesta": "Comercial Los Andes SpA ha gastado un total de $43.490 en 3 pedidos, de los cuales 1 está anulado. Los detalles de los pedidos son los siguientes:\n\n- Pedido 5004: $27.390 (pagado)\n- Pedido 5010: $89.990 (anulado)\n- Pedido 5017: $16.100 (pagado)",
-          "llamadas_a_herramientas": 1,
-          "limite_alcanzado": false,
-          "duracion_s": 3.55
+          ]
+        },
+        {
+          "demuestra": "Retoma la pregunta pendiente con la aclaración",
+          "turno": {
+            "thread_id": "aclaracion",
+            "pregunta": "Comercial Los Andes",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "razonamiento",
+                "contenido": "Ahora buscaré los pedidos de \"Comercial Los Andes SpA\" para calcular cuánto ha gastado en total. \n\nBuscando los pedidos del cliente con ID 103.",
+                "herramienta": null,
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_pedidos(cliente_id=103)",
+                "herramienta": "buscar_pedidos",
+                "argumentos": {
+                  "cliente_id": 103
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "{\"cliente\":{\"id\":103,\"nombre\":\"Comercial Los Andes SpA\",\"ciudad\":\"Los Andes\"},\"filtro_estado\":null,\"cantidad\":3,\"total\":43490,\"anulados\":1,\"pedidos\":[{\"pedido_id\":5004,\"fecha\":\"2026-02-03\",\"estado\":\"pagado\",\"total\":27390,\"cita\":\"[pedido 5004]\"},{\"pedido_id\":5010,\"fecha\":\"2026-03-20\",\"estado\":\"anulado\",\"total\":89990,\"cita\":\"[pedido 5010]\"},{\"pedido_id\":5017,\"fecha\":\"2026-06-03\",\"estado\":\"pagado\",\"total\":16100,\"cita\":\"[pedido 5017]\"}]}",
+                "herramienta": "buscar_pedidos",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "respuesta",
+                "contenido": "Comercial Los Andes SpA ha gastado un total de $43.490. Este monto incluye 3 pedidos, de los cuales 2 están pagados y 1 fue anulado.\n\nFuentes: [pedido 5004] [pedido 5010] [pedido 5017]",
+                "herramienta": null,
+                "argumentos": null
+              }
+            ],
+            "respuesta": "Comercial Los Andes SpA ha gastado un total de $43.490. Este monto incluye 3 pedidos, de los cuales 2 están pagados y 1 fue anulado.\n\nFuentes: [pedido 5004] [pedido 5010] [pedido 5017]",
+            "llamadas_a_herramientas": 1,
+            "limite_alcanzado": false,
+            "citas": [
+              5004,
+              5010,
+              5017
+            ],
+            "citas_sin_respaldo": [],
+            "duracion_s": 3.49
+          },
+          "verificaciones": [
+            {
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
+            },
+            {
+              "criterio": "límite de pasos no alcanzado",
+              "ok": true
+            },
+            {
+              "criterio": "usa buscar_pedidos",
+              "ok": true
+            },
+            {
+              "criterio": "llama con cliente_id=103",
+              "ok": true
+            },
+            {
+              "criterio": "responde '43.490'",
+              "ok": true
+            },
+            {
+              "criterio": "cita [pedido 5004]",
+              "ok": true
+            },
+            {
+              "criterio": "cita [pedido 5017]",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "demuestra": "Usa el argumento opcional estado",
+          "turno": {
+            "thread_id": "filtro",
+            "pregunta": "¿Qué pedidos pendientes tiene Transportes Andes?",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "razonamiento",
+                "contenido": "Primero, necesito obtener el ID del cliente \"Transportes Andes\" para poder buscar sus pedidos. Voy a buscarlo ahora. \n\nBuscando el ID del cliente \"Transportes Andes\".",
+                "herramienta": null,
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_clientes(texto=\"Transportes Andes\")",
+                "herramienta": "buscar_clientes",
+                "argumentos": {
+                  "texto": "Transportes Andes"
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "[{\"id\": 104, \"nombre\": \"Transportes Andes Ltda.\", \"ciudad\": \"Calama\"}]",
+                "herramienta": "buscar_clientes",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "razonamiento",
+                "contenido": "He encontrado el ID del cliente \"Transportes Andes Ltda.\", que es 104. Ahora buscaré sus pedidos pendientes.",
+                "herramienta": null,
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_pedidos(cliente_id=104, estado=\"pendiente\")",
+                "herramienta": "buscar_pedidos",
+                "argumentos": {
+                  "cliente_id": 104,
+                  "estado": "pendiente"
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "{\"cliente\":{\"id\":104,\"nombre\":\"Transportes Andes Ltda.\",\"ciudad\":\"Calama\"},\"filtro_estado\":\"pendiente\",\"cantidad\":1,\"total\":94590,\"anulados\":0,\"pedidos\":[{\"pedido_id\":5014,\"fecha\":\"2026-05-06\",\"estado\":\"pendiente\",\"total\":94590,\"cita\":\"[pedido 5014]\"}]}",
+                "herramienta": "buscar_pedidos",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "respuesta",
+                "contenido": "Transportes Andes Ltda. tiene un pedido pendiente:\n\n- **Pedido ID:** 5014\n- **Fecha:** 06 de mayo de 2026\n- **Monto:** $94.590\n\nFuentes: [pedido 5014]",
+                "herramienta": null,
+                "argumentos": null
+              }
+            ],
+            "respuesta": "Transportes Andes Ltda. tiene un pedido pendiente:\n\n- **Pedido ID:** 5014\n- **Fecha:** 06 de mayo de 2026\n- **Monto:** $94.590\n\nFuentes: [pedido 5014]",
+            "llamadas_a_herramientas": 2,
+            "limite_alcanzado": false,
+            "citas": [
+              5014
+            ],
+            "citas_sin_respaldo": [],
+            "duracion_s": 5.67
+          },
+          "verificaciones": [
+            {
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
+            },
+            {
+              "criterio": "límite de pasos no alcanzado",
+              "ok": true
+            },
+            {
+              "criterio": ">= 2 llamadas (2)",
+              "ok": true
+            },
+            {
+              "criterio": "llama con estado='pendiente'",
+              "ok": true
+            },
+            {
+              "criterio": "responde '94.590'",
+              "ok": true
+            },
+            {
+              "criterio": "cita [pedido 5014]",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "demuestra": "Error sin solución: informa sin inventar",
+          "turno": {
+            "thread_id": "inexistente",
+            "pregunta": "¿Qué productos tenía el pedido 5099?",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "detalle_pedido(pedido_id=5099)",
+                "herramienta": "detalle_pedido",
+                "argumentos": {
+                  "pedido_id": 5099
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "error",
+                "contenido": "ERROR: El pedido 5099 no existe. Los IDs de pedido se obtienen con buscar_pedidos; consulta primero los pedidos del cliente y usa uno de esos IDs.\nCorrige los argumentos y reintenta, o pide una aclaración al usuario.",
+                "herramienta": "detalle_pedido",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "respuesta",
+                "contenido": "Parece que el pedido 5099 no existe. Primero, necesito saber a qué cliente pertenece este pedido para poder buscarlo correctamente. ¿Podrías proporcionarme el nombre del cliente?",
+                "herramienta": null,
+                "argumentos": null
+              }
+            ],
+            "respuesta": "Parece que el pedido 5099 no existe. Primero, necesito saber a qué cliente pertenece este pedido para poder buscarlo correctamente. ¿Podrías proporcionarme el nombre del cliente?",
+            "llamadas_a_herramientas": 1,
+            "limite_alcanzado": false,
+            "citas": [],
+            "citas_sin_respaldo": [],
+            "duracion_s": 2.34
+          },
+          "verificaciones": [
+            {
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
+            },
+            {
+              "criterio": "límite de pasos no alcanzado",
+              "ok": true
+            },
+            {
+              "criterio": ">= 1 llamadas (1)",
+              "ok": true
+            },
+            {
+              "criterio": "recibe un error de herramienta",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "demuestra": "recursion_limit=4 corta un razonamiento que necesita más pasos",
+          "turno": {
+            "thread_id": "limite",
+            "pregunta": "¿Qué productos compró Distribuidora Pacífico en su pedido más caro?",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_clientes(texto=\"Distribuidora Pacífico\")",
+                "herramienta": "buscar_clientes",
+                "argumentos": {
+                  "texto": "Distribuidora Pacífico"
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "error",
+                "contenido": "ERROR: No hay clientes cuyo nombre contenga 'Distribuidora Pacífico'. La búsqueda exige que el texto aparezca tal cual dentro del nombre: reintenta con UNA sola palabra distintiva del nombre (sin artículos ni 'SpA'/'Ltda.'). Si tampoco aparece, pide al usuario el nombre exacto o el ID del cliente.\nCorrige los argumentos y reintenta, o pide una aclaración al usuario.",
+                "herramienta": "buscar_clientes",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_clientes(texto=\"Pacífico\")",
+                "herramienta": "buscar_clientes",
+                "argumentos": {
+                  "texto": "Pacífico"
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "[{\"id\": 105, \"nombre\": \"Distribuidora del Pacífico Ltda.\", \"ciudad\": \"Valparaíso\"}]",
+                "herramienta": "buscar_clientes",
+                "argumentos": null
+              }
+            ],
+            "respuesta": "No llegué a una respuesta dentro del límite de 4 pasos. Puedes pedirme que lo intente de nuevo (retomo lo ya consultado) o acotar la pregunta indicando el cliente o el pedido.",
+            "llamadas_a_herramientas": 2,
+            "limite_alcanzado": true,
+            "citas": [],
+            "citas_sin_respaldo": [],
+            "duracion_s": 2.32
+          },
+          "verificaciones": [
+            {
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
+            },
+            {
+              "criterio": "límite de pasos alcanzado",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "demuestra": "El hilo cortado sigue usable y retoma la tarea con lo ya consultado",
+          "turno": {
+            "thread_id": "limite",
+            "pregunta": "Inténtalo de nuevo.",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "buscar_pedidos(cliente_id=105)",
+                "herramienta": "buscar_pedidos",
+                "argumentos": {
+                  "cliente_id": 105
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "{\"cliente\":{\"id\":105,\"nombre\":\"Distribuidora del Pacífico Ltda.\",\"ciudad\":\"Valparaíso\"},\"filtro_estado\":null,\"cantidad\":4,\"total\":226020,\"anulados\":1,\"pedidos\":[{\"pedido_id\":5002,\"fecha\":\"2026-01-15\",\"estado\":\"pagado\",\"total\":19250,\"cita\":\"[pedido 5002]\"},{\"pedido_id\":5006,\"fecha\":\"2026-02-18\",\"estado\":\"pagado\",\"total\":131800,\"cita\":\"[pedido 5006]\"},{\"pedido_id\":5012,\"fecha\":\"2026-04-09\",\"estado\":\"pendiente\",\"total\":74970,\"cita\":\"[pedido 5012]\"},{\"pedido_id\":5019,\"fecha\":\"2026-06-24\",\"estado\":\"anulado\",\"total\":37450,\"cita\":\"[pedido 5019]\"}]}",
+                "herramienta": "buscar_pedidos",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "accion",
+                "contenido": "detalle_pedido(pedido_id=5006)",
+                "herramienta": "detalle_pedido",
+                "argumentos": {
+                  "pedido_id": 5006
+                }
+              },
+              {
+                "nodo": "herramientas",
+                "tipo": "observacion",
+                "contenido": "{\"pedido_id\":5006,\"cliente\":{\"id\":105,\"nombre\":\"Distribuidora del Pacífico Ltda.\",\"ciudad\":\"Valparaíso\"},\"fecha\":\"2026-02-18\",\"estado\":\"pagado\",\"items\":[{\"producto\":\"Tóner HP 58A\",\"cantidad\":2,\"precio_unitario\":48900,\"subtotal\":97800},{\"producto\":\"Resma carta\",\"cantidad\":20,\"precio_unitario\":1700,\"subtotal\":34000}],\"total\":131800,\"cita\":\"[pedido 5006]\"}",
+                "herramienta": "detalle_pedido",
+                "argumentos": null
+              },
+              {
+                "nodo": "agente",
+                "tipo": "respuesta",
+                "contenido": "El pedido más caro de Distribuidora del Pacífico Ltda. fue el realizado el 18 de febrero de 2026, con un total de $131.800. Los productos comprados fueron:\n\n- 2 Tóner HP 58A a $48.900 cada uno (subtotal: $97.800)\n- 20 Resmas carta a $1.700 cada una (subtotal: $34.000)\n\nFuentes: [pedido 5006]",
+                "herramienta": null,
+                "argumentos": null
+              }
+            ],
+            "respuesta": "El pedido más caro de Distribuidora del Pacífico Ltda. fue el realizado el 18 de febrero de 2026, con un total de $131.800. Los productos comprados fueron:\n\n- 2 Tóner HP 58A a $48.900 cada uno (subtotal: $97.800)\n- 20 Resmas carta a $1.700 cada una (subtotal: $34.000)\n\nFuentes: [pedido 5006]",
+            "llamadas_a_herramientas": 2,
+            "limite_alcanzado": false,
+            "citas": [
+              5006
+            ],
+            "citas_sin_respaldo": [],
+            "duracion_s": 4.31
+          },
+          "verificaciones": [
+            {
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
+            },
+            {
+              "criterio": "límite de pasos no alcanzado",
+              "ok": true
+            },
+            {
+              "criterio": "usa detalle_pedido",
+              "ok": true
+            },
+            {
+              "criterio": "responde '131.800'",
+              "ok": true
+            },
+            {
+              "criterio": "cita [pedido 5006]",
+              "ok": true
+            }
+          ]
         }
       ]
     },
     {
       "descripcion": "Reapertura: grafo y conexión SQLite nuevos (como tras reiniciar), mismos thread_id",
-      "turnos": [
+      "resultados": [
         {
-          "thread_id": "pedidos-102",
-          "pregunta": "Recuérdame de qué cliente hablábamos y qué productos tenía ese último pedido.",
-          "pasos": [
+          "demuestra": "Persistencia: responde de memoria tras reabrir el SQLite",
+          "turno": {
+            "thread_id": "pedidos-102",
+            "pregunta": "Recuérdame de qué cliente hablábamos y qué productos tenía ese último pedido.",
+            "pasos": [
+              {
+                "nodo": "agente",
+                "tipo": "respuesta",
+                "contenido": "Estábamos hablando del cliente 102, Librería Central. En su último pedido, realizado el 21 de mayo de 2026, los productos fueron:\n\n- 1 Archivador lomo ancho a $2.300\n- 2 Destacadores a $600 cada uno (subtotal $1.200)\n\nEl total del pedido fue de $3.500.\n\nFuentes: [pedido 5016].",
+                "herramienta": null,
+                "argumentos": null
+              }
+            ],
+            "respuesta": "Estábamos hablando del cliente 102, Librería Central. En su último pedido, realizado el 21 de mayo de 2026, los productos fueron:\n\n- 1 Archivador lomo ancho a $2.300\n- 2 Destacadores a $600 cada uno (subtotal $1.200)\n\nEl total del pedido fue de $3.500.\n\nFuentes: [pedido 5016].",
+            "llamadas_a_herramientas": 0,
+            "limite_alcanzado": false,
+            "citas": [
+              5016
+            ],
+            "citas_sin_respaldo": [],
+            "duracion_s": 1.7
+          },
+          "verificaciones": [
             {
-              "nodo": "agente",
-              "tipo": "respuesta",
-              "contenido": "Estábamos hablando del cliente 102, \"Librería Central\". El último pedido incluía los siguientes productos:\n\n- 1 Archivador lomo ancho a $2.300\n- 2 Destacadores a $600 cada uno (subtotal $1.200)\n\nEl total del pedido fue de $3.500.",
-              "herramienta": null,
-              "argumentos": null
+              "criterio": "citas respaldadas por la traza",
+              "ok": true
+            },
+            {
+              "criterio": "límite de pasos no alcanzado",
+              "ok": true
+            },
+            {
+              "criterio": "<= 0 llamadas (0)",
+              "ok": true
+            },
+            {
+              "criterio": "responde 'Librería Central'",
+              "ok": true
+            },
+            {
+              "criterio": "responde 'Archivador'",
+              "ok": true
+            },
+            {
+              "criterio": "cita [pedido 5016]",
+              "ok": true
             }
-          ],
-          "respuesta": "Estábamos hablando del cliente 102, \"Librería Central\". El último pedido incluía los siguientes productos:\n\n- 1 Archivador lomo ancho a $2.300\n- 2 Destacadores a $600 cada uno (subtotal $1.200)\n\nEl total del pedido fue de $3.500.",
-          "llamadas_a_herramientas": 0,
-          "limite_alcanzado": false,
-          "duracion_s": 1.83
+          ]
         }
       ]
     }
