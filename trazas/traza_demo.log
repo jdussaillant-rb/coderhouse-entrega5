@@ -1,0 +1,71 @@
+# Traza ReAct · 2026-12-14T10:27:43 · modelo gpt-4o-mini · recursion_limit=10 · AsyncSqliteSaver (checkpoints.sqlite)
+
+=== Primera apertura del checkpointer ===
+
+[pedidos-102] Usuario: "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?"
+  → El agente decide usar la herramienta: buscar_pedidos(cliente_id=102)
+  → La herramienta devuelve: {"cliente":{"id":102,"nombre":"Librería Central","ciudad":"Santiago"},"filtro_estado":null,"cantidad":3,"total":14500,"anulados":0,"pedidos":[{"pedido_id":5003,"fecha":"2026-01-22","estado":"pagado","total":4200},{"pedido_id":5009,"fecha":"2026-03-12","estado":"pagado","total":6800},{"pedido_id":5016,"fecha":"2026-05-21","estado":"pagado","total":3500}]}
+  Respuesta: "El cliente 102, "Librería Central", tuvo un total de 3 pedidos, con un monto total de $14.500."
+  (1 llamada(s) a herramientas · 2.8 s)
+
+[pedidos-102] Usuario: "¿Y el último?"
+  → El agente decide usar la herramienta: buscar_pedidos(cliente_id=102)
+  → La herramienta devuelve: {"cliente":{"id":102,"nombre":"Librería Central","ciudad":"Santiago"},"filtro_estado":null,"cantidad":3,"total":14500,"anulados":0,"pedidos":[{"pedido_id":5003,"fecha":"2026-01-22","estado":"pagado","total":4200},{"pedido_id":5009,"fecha":"2026-03-12","estado":"pagado","total":6800},{"pedido_id":5016,"fecha":"2026-05-21","estado":"pagado","total":3500}]}
+  → El agente decide usar la herramienta: detalle_pedido(pedido_id=5016)
+  → La herramienta devuelve: {"pedido_id":5016,"cliente":{"id":102,"nombre":"Librería Central","ciudad":"Santiago"},"fecha":"2026-05-21","estado":"pagado","items":[{"producto":"Archivador lomo ancho","cantidad":1,"precio_unitario":2300,"subtotal":2300},{"producto":"Destacador","cantidad":2,"precio_unitario":600,"subtotal":1200}],"total":3500}
+  Respuesta: "El último pedido del cliente 102, "Librería Central", fue realizado el 21 de mayo de 2026, con un total de $3.500. Este pedido incluyó:
+
+    - 1 Archivador lomo ancho a $2.300
+    - 2 Destacadores a $600 cada uno (subtotal $1.200)"
+  (2 llamada(s) a herramientas · 4.1 s)
+
+[multipaso] Usuario: "¿Qué productos compró Distribuidora Pacífico en su pedido más caro?"
+  → El agente decide usar la herramienta: buscar_clientes(texto="Distribuidora Pacífico")
+  → La herramienta FALLA: ERROR: No hay clientes cuyo nombre contenga 'Distribuidora Pacífico'. La búsqueda exige que el texto aparezca tal cual dentro del nombre: reintenta con UNA sola palabra distintiva del nombre (sin artículos ni 'SpA'/'Ltda.'). Si tampoco aparece, pide al usuario el nombre exacto o el ID del cliente.
+    Corrige los argumentos y reintenta, o pide una aclaración al usuario.
+  → El agente decide usar la herramienta: buscar_clientes(texto="Pacífico")
+  → La herramienta devuelve: [{"id": 105, "nombre": "Distribuidora del Pacífico Ltda.", "ciudad": "Valparaíso"}]
+  → El agente decide usar la herramienta: buscar_pedidos(cliente_id=105)
+  → La herramienta devuelve: {"cliente":{"id":105,"nombre":"Distribuidora del Pacífico Ltda.","ciudad":"Valparaíso"},"filtro_estado":null,"cantidad":4,"total":226020,"anulados":1,"pedidos":[{"pedido_id":5002,"fecha":"2026-01-15","estado":"pagado","total":19250},{"pedido_id":5006,"fecha":"2026-02-18","estado":"pagado","total":131800},{"pedido_id":5012,"fecha":"2026-04-09","estado":"pendiente","total":74970},{"pedido_id":5019,"fecha":"2026-06-24","estado":"anulado","total":37450}]}
+  → El agente decide usar la herramienta: detalle_pedido(pedido_id=5006)
+  → La herramienta devuelve: {"pedido_id":5006,"cliente":{"id":105,"nombre":"Distribuidora del Pacífico Ltda.","ciudad":"Valparaíso"},"fecha":"2026-02-18","estado":"pagado","items":[{"producto":"Tóner HP 58A","cantidad":2,"precio_unitario":48900,"subtotal":97800},{"producto":"Resma carta","cantidad":20,"precio_unitario":1700,"subtotal":34000}],"total":131800}
+  Respuesta: "Distribuidora del Pacífico Ltda. realizó su pedido más caro el 18 de febrero de 2026, con un total de $131.800 (pedido 5006). Los productos comprados fueron:
+
+    - 2 Tóner HP 58A a $48.900 cada uno (subtotal $97.800)
+    - 20 Resmas carta a $1.700 cada una (subtotal $34.000)"
+  (4 llamada(s) a herramientas · 6.6 s)
+
+[aclaracion] Usuario: "¿Cuánto ha gastado Andes en total?"
+  → El agente razona: Primero, necesito obtener el ID del cliente "Andes" para poder buscar sus pedidos. Voy a buscarlo ahora.
+
+    Buscando el ID del cliente "Andes".
+  → El agente decide usar la herramienta: buscar_clientes(texto="Andes")
+  → La herramienta devuelve: [{"id": 103, "nombre": "Comercial Los Andes SpA", "ciudad": "Los Andes"}, {"id": 104, "nombre": "Transportes Andes Ltda.", "ciudad": "Calama"}]
+  Respuesta: "He encontrado dos clientes con el nombre "Andes":
+
+    1. Comercial Los Andes SpA (ID: 103)
+    2. Transportes Andes Ltda. (ID: 104)
+
+    ¿A cuál de ellos te refieres?"
+  (1 llamada(s) a herramientas · 3.5 s)
+
+[aclaracion] Usuario: "Comercial Los Andes"
+  → El agente decide usar la herramienta: buscar_pedidos(cliente_id=103)
+  → La herramienta devuelve: {"cliente":{"id":103,"nombre":"Comercial Los Andes SpA","ciudad":"Los Andes"},"filtro_estado":null,"cantidad":3,"total":43490,"anulados":1,"pedidos":[{"pedido_id":5004,"fecha":"2026-02-03","estado":"pagado","total":27390},{"pedido_id":5010,"fecha":"2026-03-20","estado":"anulado","total":89990},{"pedido_id":5017,"fecha":"2026-06-03","estado":"pagado","total":16100}]}
+  Respuesta: "Comercial Los Andes SpA ha gastado un total de $43.490 en 3 pedidos, de los cuales 1 está anulado. Los detalles de los pedidos son los siguientes:
+
+    - Pedido 5004: $27.390 (pagado)
+    - Pedido 5010: $89.990 (anulado)
+    - Pedido 5017: $16.100 (pagado)"
+  (1 llamada(s) a herramientas · 3.5 s)
+
+=== Reapertura: grafo y conexión SQLite nuevos (como tras reiniciar), mismos thread_id ===
+
+[pedidos-102] Usuario: "Recuérdame de qué cliente hablábamos y qué productos tenía ese último pedido."
+  Respuesta: "Estábamos hablando del cliente 102, "Librería Central". El último pedido incluía los siguientes productos:
+
+    - 1 Archivador lomo ancho a $2.300
+    - 2 Destacadores a $600 cada uno (subtotal $1.200)
+
+    El total del pedido fue de $3.500."
+  (0 llamada(s) a herramientas · 1.8 s)
